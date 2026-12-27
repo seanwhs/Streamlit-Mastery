@@ -33,9 +33,6 @@ jobs:
           cd app && npm ci
           cd ../website && npm ci
 
-      - name: Audit gates (licenses, hygiene, schemas, artifacts)
-        run: node scripts/audit/audit-repo.mjs
-
       - name: Test app (Vitest)
         run: cd app && npm test
 
@@ -49,6 +46,9 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
         run: cd website && npm run build
+
+      - name: Audit gates (licenses, hygiene, schemas, artifacts)
+        run: node scripts/audit/audit-repo.mjs
 
       - name: E2E smoke (Playwright)
         run: |
