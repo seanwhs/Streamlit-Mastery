@@ -1,0 +1,19 @@
+{
+  "name": "streamlit-mastery",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FOSS educational ecosystem for Streamlit: book, workbook, tutorials, training materials, playground app and React portal (MIT code, CC BY-SA 4.0 docs)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:content": "node scripts/build-content.mjs",
+    "build:app": "cd app && npm test -- --run && npm run typecheck && npm run build && rm -rf website/public/app && mkdir -p website/public/app && cp -r app/dist/* website/public/app/",
+    "build:site": "cd website && npm run build",
+    "test:app": "cd app && npm test",
+    "test:site": "cd website && npm test",
+    "typecheck": "cd app && npm run typecheck && cd ../website && npm run typecheck",
+    "e2e": "cd website && E2E_PREFIX=/streamlit-mastery npx playwright test",
+    "audit": "node scripts/audit/audit-repo.mjs",
+    "verify": "npm run audit && npm run test:app && npm run test:site"
+  }
+}

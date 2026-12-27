@@ -1,0 +1,43 @@
+{
+  "project": "Streamlit Mastery — From First Script to Production Data App",
+  "generatedAt": "2026-12-27T01:49:08.478Z",
+  "policy": {
+    "code": "MIT License (see LICENSE)",
+    "docsAndMedia": "CC BY-SA 4.0 (books, guides, slides, diagrams, cartoons)",
+    "note": "All figures, cartoons and datasets in this project are original synthetic works created for this course; they are not copied from third-party sources."
+  },
+  "figures": {
+    "generator": "matplotlib (scripts/render_figures.py)",
+    "license": "CC BY-SA 4.0",
+    "items": [
+      "fig-why-streamlit-cartoon",
+      "fig-positioning",
+      "fig-execution-model",
+      "fig-session-state",
+      "fig-cache-decision",
+      "fig-cache-cartoon",
+      "fig-layout-anatomy",
+      "fig-architecture",
+      "fig-ml-workflow",
+      "fig-chat-flow",
+      "fig-deploy-topology"
+    ],
+    "fonts": [
+      "DejaVu Sans (Bitstream Vera license via matplotlib)"
+    ]
+  },
+  "sampleData": {
+    "file": "data/hawker_sales.csv",
+    "license": "CC BY-SA 4.0",
+    "note": "Illustrative sample data — synthetic Singapore hawker-centre revenue figures (seeded RNG), not real business records."
+  },
+  "referenceSite": {
+    "source": "Sample Web Site.zip (uploaded reference)",
+    "use": "Layout and navigation inspiration only; scraper artifacts (hts-cache, *.whtt, cdn-cgi) were stripped and no content was copied."
+  },
+  "embeddedApp": {
+    "name": "Streamlit Playground",
+    "location": "website/public/app/",
+    "license": "MIT"
+  }
+}

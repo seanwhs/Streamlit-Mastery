@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-27T01:49:08.478Z",
+  "license": "CC BY-SA 4.0 (docs), MIT (code)",
+  "downloads": [
+    {
+      "target": "books/main-book.pdf",
+      "title": "Main Book (PDF)",
+      "kind": "book"
+    },
+    {
+      "target": "books/main-book.docx",
+      "title": "Main Book (DOCX)",
+      "kind": "book"
+    },
+    {
+      "target": "books/companion-workbook.pdf",
+      "title": "Companion Workbook (PDF)",
+      "kind": "workbook"
+    },
+    {
+      "target": "books/companion-workbook.docx",
+      "title": "Companion Workbook (DOCX)",
+      "kind": "workbook"
+    },
+    {
+      "target": "training/slide-deck.pptx",
+      "title": "Slide Deck (PPTX)",
+      "kind": "training"
+    },
+    {
+      "target": "training/slide-deck.pdf",
+      "title": "Slide Deck (PDF)",
+      "kind": "training"
+    },
+    {
+      "target": "training/trainer-guide.pdf",
+      "title": "Trainer Guide (PDF)",
+      "kind": "training"
+    },
+    {
+      "target": "training/trainer-guide.docx",
+      "title": "Trainer Guide (DOCX)",
+      "kind": "training"
+    },
+    {
+      "target": "training/student-guide.pdf",
+      "title": "Student Guide (PDF)",
+      "kind": "training"
+    },
+    {
+      "target": "training/student-guide.docx",
+      "title": "Student Guide (DOCX)",
+      "kind": "training"
+    }
+  ]
+}

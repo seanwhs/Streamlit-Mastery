@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-white text-ink font-sans antialiased;
+}
+
+/* Reader typography */
+.reader-body p {
+  @apply my-3 leading-relaxed text-[15.5px] text-ink;
+}
+.reader-body h2 {
+  @apply mt-8 mb-2 text-xl font-bold text-accent scroll-mt-24;
+}
+.reader-body h3 {
+  @apply mt-5 mb-1.5 text-lg font-semibold text-ink scroll-mt-24;
+}
+.reader-body table {
+  @apply my-4 w-full border-collapse text-sm;
+}
+.reader-body th {
+  @apply border-b-2 border-accent-light bg-surface px-3 py-2 text-left font-semibold;
+}
+.reader-body td {
+  @apply border-b border-line px-3 py-1.5 align-top;
+}
+.reader-body pre {
+  @apply my-4 overflow-x-auto rounded-card bg-deep p-4 text-[13px] leading-relaxed text-[#d7e3ee];
+}
+.reader-body code {
+  @apply font-mono;
+}
+.reader-body :not(pre) > code {
+  @apply rounded bg-surface px-1.5 py-0.5 text-[13px] text-accent;
+}
+
+@media print {
+  nav, footer, .no-print {
+    display: none !important;
+  }
+  .reader-body {
+    max-width: 100% !important;
+  }
+}

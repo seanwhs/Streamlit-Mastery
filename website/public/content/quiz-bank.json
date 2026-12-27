@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-12-27T01:49:08.478Z",
+  "quizzes": [
+    {
+      "id": "quiz-execution",
+      "title": "The Rerun Execution Model",
+      "moduleId": "ch02",
+      "questions": [
+        {
+          "id": "re1",
+          "type": "mcq",
+          "prompt": "What happens when a user moves a slider?",
+          "options": [
+            "Only the slider redraws",
+            "The whole app.py script re-executes top to bottom",
+            "Nothing until the user presses Enter",
+            "A background worker patches the page"
+          ],
+          "answer": 1,
+          "rationale": "One interaction = one full rerun: Streamlit re-runs the script and redraws from stored state.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "re2",
+          "type": "truefalse",
+          "prompt": "A plain local variable keeps its value across reruns.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 1,
+          "rationale": "Local variables are recreated on every run; only st.session_state persists.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "re3",
+          "type": "mcq",
+          "prompt": "Why is module-level code risky in Streamlit?",
+          "options": [
+            "It never executes",
+            "It runs again on every rerun, hiding heavy work in the loop",
+            "It only runs for the first visitor",
+            "It blocks widgets from rendering"
+          ],
+          "answer": 1,
+          "rationale": "The script is re-executed per interaction, so module-level heavy code repeats on every rerun — cache it or move it into functions.",
+          "difficulty": "medium",
+          "rigor": "Analytical"
+        },
+        {
+          "id": "re4",
+          "type": "mcq",
+          "prompt": "Two users open your app at once. What do they share?",
+          "options": [
+            "One shared script run",
+            "session_state and nothing else",
+            "Everything, including caches",
+            "Nothing — each browser session gets its own run and state"
+          ],
+          "answer": 3,
+          "rationale": "Sessions are isolated per browser; caches are shared across sessions, but session_state is not.",
+          "difficulty": "medium",
+          "rigor": "Analytical"
+        }
+      ]
+    },
+    {
+      "id": "quiz-state",
+      "title": "Widgets & Session State",
+      "moduleId": "ch04",
+      "questions": [
+        {
+          "id": "st1",
+          "type": "mcq",
+          "prompt": "A counter button increments once but displays reset to 1 every click. What is the classic cause?",
+          "options": [
+            "The button is broken",
+            "count = count + 1 runs but a top-of-script count = 0 re-initializes it each rerun",
+            "Caching is enabled",
+            "The browser blocks JavaScript"
+          ],
+          "answer": 1,
+          "rationale": "Unconditional re-initialization at the top of the script wipes state on every rerun; guard it with an if-missing check.",
+          "difficulty": "medium",
+          "rigor": "Applied"
+        },
+        {
+          "id": "st2",
+          "type": "truefalse",
+          "prompt": "st.button returns True only during the run triggered by the click.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 0,
+          "rationale": "Buttons are transient: true for that run, then they reset to false.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "st3",
+          "type": "mcq",
+          "prompt": "Where do widget values live between reruns?",
+          "options": [
+            "In the browser's URL",
+            "In st.session_state under the widget's key",
+            "In a global database",
+            "Nowhere — widgets reset every run"
+          ],
+          "answer": 1,
+          "rationale": "Widget state is session state keyed by the widget key; defaults fill in on first appearance.",
+          "difficulty": "easy",
+          "rigor": "Analytical"
+        },
+        {
+          "id": "st4",
+          "type": "mcq",
+          "prompt": "Which callback signature is correct?",
+          "options": [
+            "st.button(on_click=increment, args=(5,))",
+            "st.button(onclick=increment)",
+            "st.button(callback=increment)",
+            "st.button(run=increment)"
+          ],
+          "answer": 0,
+          "rationale": "on_click accepts a function plus args/kwargs, mirroring the Streamlit API.",
+          "difficulty": "medium",
+          "rigor": "Applied"
+        }
+      ]
+    },
+    {
+      "id": "quiz-caching",
+      "title": "Caching",
+      "moduleId": "ch05",
+      "questions": [
+        {
+          "id": "ca1",
+          "type": "mcq",
+          "prompt": "Which decorator for a trained scikit-learn model?",
+          "options": [
+            "@st.cache_data",
+            "@st.cache_resource",
+            "Both are identical",
+            "None — models cannot be cached"
+          ],
+          "answer": 1,
+          "rationale": "Models are shared resources: cache_resource stores the object itself; cache_data would try to copy/pickle it.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "ca2",
+          "type": "mcq",
+          "prompt": "What does st.cache_data return on a hit?",
+          "options": [
+            "The exact stored object",
+            "A fresh copy of the stored value",
+            "A promise that must be awaited",
+            "A reference counted pointer"
+          ],
+          "answer": 1,
+          "rationale": "cache_data copies on every hit, so mutating the returned value cannot poison the cache.",
+          "difficulty": "medium",
+          "rigor": "Analytical"
+        },
+        {
+          "id": "ca3",
+          "type": "truefalse",
+          "prompt": "Changing a function's arguments changes the cache key.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 0,
+          "rationale": "Arguments are hashed into the key; different args = different cache entry.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "ca4",
+          "type": "mcq",
+          "prompt": "A dashboard shows stale numbers after a data refresh. Which pitfall fits?",
+          "options": [
+            "ttl is too long",
+            "In-place mutation of a cached DataFrame",
+            "Reruns are disabled",
+            "PyArrow is missing"
+          ],
+          "answer": 1,
+          "rationale": "Mutating a cached return in place poisons the stored copy — use .copy() and let cache_data hand out fresh copies.",
+          "difficulty": "hard",
+          "rigor": "Deep-Dive"
+        }
+      ]
+    },
+    {
+      "id": "quiz-layout",
+      "title": "Layout & Data",
+      "moduleId": "ch06",
+      "questions": [
+        {
+          "id": "la1",
+          "type": "mcq",
+          "prompt": "st.columns(2) returns…",
+          "options": [
+            "A list of two containers you can use with `with`",
+            "A boolean",
+            "A DataFrame",
+            "An HTML string"
+          ],
+          "answer": 0,
+          "rationale": "Columns are container objects; place elements inside each to build the grid.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "la2",
+          "type": "truefalse",
+          "prompt": "Elements drawn before st.columns appear in the sidebar by default.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 1,
+          "rationale": "Only st.sidebar moves elements to the sidebar; columns stay in the main area.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "la3",
+          "type": "mcq",
+          "prompt": "Which call renders an interactive, sortable DataFrame table?",
+          "options": [
+            "st.table",
+            "st.dataframe",
+            "st.write_json",
+            "st.markdown"
+          ],
+          "answer": 1,
+          "rationale": "st.dataframe gives an interactive Arrow-backed grid; st.table is static.",
+          "difficulty": "easy",
+          "rigor": "Analytical"
+        },
+        {
+          "id": "la4",
+          "type": "mcq",
+          "prompt": "st.metric('Revenue', 'S$461k', '+47%') shows…",
+          "options": [
+            "A sparkline",
+            "A label, a big value and a delta indicator",
+            "An editable input",
+            "A chart"
+          ],
+          "answer": 1,
+          "rationale": "Metric = label + value + optional delta with direction.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        }
+      ]
+    },
+    {
+      "id": "quiz-ml-chat",
+      "title": "ML Workflows & Chatbots",
+      "moduleId": "ch11-ch12",
+      "questions": [
+        {
+          "id": "ml1",
+          "type": "mcq",
+          "prompt": "Where should the Train button store the fitted model?",
+          "options": [
+            "In a global variable",
+            "In st.session_state",
+            "In a pickle file committed to git",
+            "In the URL"
+          ],
+          "answer": 1,
+          "rationale": "Session state keeps the model alive across reruns for this user without touching disk or globals.",
+          "difficulty": "medium",
+          "rigor": "Applied"
+        },
+        {
+          "id": "ml2",
+          "type": "mcq",
+          "prompt": "Which pattern keeps chat history across reruns?",
+          "options": [
+            "Re-reading the transcript from disk each time",
+            "A list in st.session_state rendered before st.chat_input",
+            "Printing to the console",
+            "st.cache_data"
+          ],
+          "answer": 1,
+          "rationale": "History lives in session state; the transcript loop redraws it on every run.",
+          "difficulty": "medium",
+          "rigor": "Applied"
+        },
+        {
+          "id": "ml3",
+          "type": "truefalse",
+          "prompt": "st.write_stream accepts a generator and renders chunks as they arrive.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 0,
+          "rationale": "That is the streaming surface for LLM-style replies.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "ml4",
+          "type": "mcq",
+          "prompt": "Which guardrail belongs in a production chat app?",
+          "options": [
+            "Hardcode the provider API key for speed",
+            "Cap input length and load keys from st.secrets",
+            "Trust every user prompt",
+            "Store transcripts in the git repo"
+          ],
+          "answer": 1,
+          "rationale": "Secrets belong in the secrets store; input caps bound cost and abuse.",
+          "difficulty": "medium",
+          "rigor": "Deep-Dive"
+        }
+      ]
+    },
+    {
+      "id": "quiz-ship",
+      "title": "Testing & Deployment",
+      "moduleId": "ch13-ch14",
+      "questions": [
+        {
+          "id": "dp1",
+          "type": "mcq",
+          "prompt": "Which framework runs Streamlit apps headlessly in tests?",
+          "options": [
+            "PyTest-Streamlit",
+            "streamlit.testing.v1.AppTest",
+            "Selenium is the only way",
+            "st.test()"
+          ],
+          "answer": 1,
+          "rationale": "AppTest executes the script and inspects widgets/elements without a browser.",
+          "difficulty": "medium",
+          "rigor": "Analytical"
+        },
+        {
+          "id": "dp2",
+          "type": "mcq",
+          "prompt": "In a Dockerfile for Streamlit you must…",
+          "options": [
+            "EXPOSE 8501 and bind the server to 0.0.0.0",
+            "EXPOSE 80 and use HTTPS inside the container",
+            "Run with --server.headless=false",
+            "Mount secrets.toml into the image"
+          ],
+          "answer": 0,
+          "rationale": "The container must listen on the exposed port and accept external connections; secrets stay out of the image.",
+          "difficulty": "hard",
+          "rigor": "Deep-Dive"
+        },
+        {
+          "id": "dp3",
+          "type": "truefalse",
+          "prompt": "secrets.toml should be committed so deploys are reproducible.",
+          "options": [
+            "true",
+            "false"
+          ],
+          "answer": 1,
+          "rationale": "Secrets are pasted into the platform's secret store and gitignored locally.",
+          "difficulty": "easy",
+          "rigor": "Applied"
+        },
+        {
+          "id": "dp4",
+          "type": "mcq",
+          "prompt": "A rerun feels slow. What is the first thing to measure?",
+          "options": [
+            "Network latency to the moon",
+            "Which functions re-execute per rerun (instrument with time.perf_counter) and whether caches are hitting",
+            "The browser's font rendering",
+            "The number of commits in git"
+          ],
+          "answer": 1,
+          "rationale": "Profile the rerun path first; cache misses and un-cached heavy loaders dominate.",
+          "difficulty": "medium",
+          "rigor": "Analytical"
+        }
+      ]
+    }
+  ]
+}
