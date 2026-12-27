@@ -5,9 +5,10 @@
  * is unavailable or the canvas fails, so the route never dead-ends.
  * MIT licensed.
  */
-import { Html, OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
 import { clsx } from "clsx";
+import { CanvasTexture, SRGBColorSpace } from "three";
 import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 interface WidgetOption {
@@ -17,7 +18,7 @@ interface WidgetOption {
 
 const ROUNDS: { prompt: string; hint: string; answer: string; options: WidgetOption[] }[] = [
   {
-    prompt: "Which widget reruns only when the form is submitted?",
+    prompt: "Which widget inside st.form sends your changes and triggers the rerun?",
     hint: "Chapter 10 — st.form batches widget changes until the submit button is pressed.",
     answer: "st.form_submit_button",
     options: [
@@ -96,6 +97,34 @@ function shuffleRound(roundIndex: number): WidgetOption[] {
   return opts;
 }
 
+/** Label drawn to a texture, so it renders with the scene (no DOM overlay). */
+function Label({ text }: { text: string }): JSX.Element {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 96;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 512, 96);
+      ctx.fillStyle = "#1c2a3a";
+      ctx.font = "bold 44px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 256, 50, 492);
+    }
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }, [text]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <sprite position={[0, 0, 1]} scale={[2.2, 0.41, 1]} renderOrder={1}>
+      <spriteMaterial map={texture} depthTest={false} toneMapped={false} />
+    </sprite>
+  );
+}
+
 function Cube({
   position,
   color,
@@ -110,18 +139,61 @@ function Cube({
   status: "idle" | "right" | "wrong";
 }): JSX.Element {
   return (
-    <mesh position={position} onClick={onClick} castShadow>
+    <mesh
+      position={position}
+      castShadow
+      onClick={(e) => {
+        e.stopPropagation(); // only the front block counts
+        if (e.delta <= 5) onClick(); // a drag is not an answer
+      }}
+    >
       <boxGeometry args={[1.6, 1.6, 1.6]} />
       <meshStandardMaterial
         color={status === "right" ? "#4a8b6f" : status === "wrong" ? "#b0533e" : color}
         roughness={0.4}
       />
-      <Html center distanceFactor={9} className="pointer-events-none">
-        <div className="whitespace-nowrap rounded bg-white/85 px-1.5 py-0.5 text-[11px] font-bold text-ink">
-          {label}
-        </div>
-      </Html>
+      <Label text={label} />
     </mesh>
+  );
+}
+
+const WIDE: [number, number, number][] = [
+  [-3.4, 0.6, 0],
+  [-1.15, 1.3, -0.8],
+  [1.15, 0.9, 0.4],
+  [3.4, 1.6, -0.4],
+];
+const NARROW: [number, number, number][] = [
+  [-1.2, 2, 0],
+  [1.2, 2, 0],
+  [-1.2, -0.1, 0],
+  [1.2, -0.1, 0],
+];
+
+function Cubes({
+  options,
+  onPick,
+  statusOf,
+}: {
+  options: WidgetOption[];
+  onPick: (label: string) => void;
+  statusOf: (label: string) => "idle" | "right" | "wrong";
+}): JSX.Element {
+  const narrow = useThree((state) => state.size.width / state.size.height < 1.5);
+  const positions = narrow ? NARROW : WIDE;
+  return (
+    <>
+      {options.map((opt, i) => (
+        <Cube
+          key={opt.label}
+          position={positions[i % 4]}
+          color={opt.color}
+          label={opt.label}
+          onClick={() => onPick(opt.label)}
+          status={statusOf(opt.label)}
+        />
+      ))}
+    </>
   );
 }
 
@@ -134,12 +206,6 @@ function Scene3D({
   onPick: (label: string) => void;
   statusOf: (label: string) => "idle" | "right" | "wrong";
 }): JSX.Element {
-  const positions: [number, number, number][] = [
-    [-3.4, 0.6, 0],
-    [-1.15, 1.3, -0.8],
-    [1.15, 0.9, 0.4],
-    [3.4, 1.6, -0.4],
-  ];
   return (
     <Canvas camera={{ position: [0, 2.4, 9.5], fov: 42 }} dpr={[1, 1.75]}>
       <ambientLight intensity={0.8} />
@@ -148,16 +214,7 @@ function Scene3D({
         <circleGeometry args={[6.5, 48]} />
         <meshStandardMaterial color="#eaf3f8" roughness={0.95} />
       </mesh>
-      {options.map((opt, i) => (
-        <Cube
-          key={opt.label}
-          position={positions[i % 4]}
-          color={opt.color}
-          label={opt.label}
-          onClick={() => onPick(opt.label)}
-          status={statusOf(opt.label)}
-        />
-      ))}
+      <Cubes options={options} onPick={onPick} statusOf={statusOf} />
       <OrbitControls enablePan={false} maxPolarAngle={Math.PI / 1.9} />
     </Canvas>
   );
@@ -194,7 +251,17 @@ export default function WidgetWorkshop(): JSX.Element {
     [picked, round.answer],
   );
 
+  const finished = picked !== null && roundIndex === ROUNDS.length - 1;
+
+  const restart = (): void => {
+    setScore(0);
+    setAsked(0);
+    setPicked(null);
+    setRoundIndex(0);
+  };
+
   const next = (): void => {
+    if (finished) return restart();
     setPicked(null);
     setRoundIndex((i) => i + 1);
   };
@@ -217,7 +284,7 @@ export default function WidgetWorkshop(): JSX.Element {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-ink">{round.prompt}</p>
           <p className="text-sm text-sub">
-            Score <b className="text-ink">{score}</b>/{asked} · Round {roundIndex + 1}
+            Score <b className="text-ink">{score}</b>/{asked} · Round {roundIndex + 1} of {ROUNDS.length}
           </p>
         </div>
         <p className="mt-1 text-xs italic text-sub">{round.hint}</p>
@@ -232,28 +299,30 @@ export default function WidgetWorkshop(): JSX.Element {
           <div className="flex h-full flex-col items-center justify-center gap-3 bg-surface p-6 text-center">
             <p className="text-sm font-semibold text-sub">
               {webgl === false
-                ? "3D is not available on this device — same game, flat mode:"
-                : "The 3D view hit an error — same game, flat mode:"}
+                ? "3D is not available on this device (flat mode). Use the answer buttons below."
+                : "The 3D view hit an error (flat mode). Use the answer buttons below."}
             </p>
-            <div className="grid grid-cols-2 gap-3">
-              {options.map((opt) => (
-                <button
-                  key={opt.label}
-                  type="button"
-                  onClick={() => onPick(opt.label)}
-                  className={clsx(
-                    "rounded-card border px-6 py-4 font-mono text-sm font-bold",
-                    statusOf(opt.label) === "right" && "border-good bg-[#f1f8f5] text-good",
-                    statusOf(opt.label) === "wrong" && "border-bad bg-[#fdf6f4] text-bad",
-                    statusOf(opt.label) === "idle" && "border-line bg-white text-ink hover:border-accent",
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
           </div>
         )}
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {options.map((opt) => (
+          <button
+            key={opt.label}
+            type="button"
+            disabled={picked !== null}
+            onClick={() => onPick(opt.label)}
+            className={clsx(
+              "rounded-card border break-all px-3 py-3 font-mono text-sm font-bold",
+              statusOf(opt.label) === "right" && "border-good bg-[#f1f8f5] text-good",
+              statusOf(opt.label) === "wrong" && "border-bad bg-[#fdf6f4] text-bad",
+              statusOf(opt.label) === "idle" && "border-line bg-white text-ink hover:border-accent",
+            )}
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -263,17 +332,12 @@ export default function WidgetWorkshop(): JSX.Element {
           onClick={next}
           disabled={picked === null}
         >
-          Next widget
+          {finished ? "Play again" : "Next question"}
         </button>
         <button
           type="button"
           className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-accent"
-          onClick={() => {
-            setScore(0);
-            setAsked(0);
-            setPicked(null);
-            setRoundIndex(0);
-          }}
+          onClick={restart}
         >
           Reset score
         </button>
@@ -290,6 +354,11 @@ export default function WidgetWorkshop(): JSX.Element {
           </p>
         )}
       </div>
+      {finished && (
+        <p role="status" className="mt-3 text-base font-bold text-ink">
+          Game over: you scored {score} out of {ROUNDS.length}.
+        </p>
+      )}
     </div>
   );
 }

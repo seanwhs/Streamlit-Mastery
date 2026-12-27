@@ -67,6 +67,39 @@ test.describe("portal smoke", () => {
     expect(hasCanvas || hasFlat).toBe(true);
   });
 
+  test("home hero and game keep a working 3D canvas", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    for (const route of ["", "game"]) {
+      await page.goto(route);
+      await expect(page.locator("canvas")).toBeVisible();
+      await page.waitForTimeout(1500); // the scene mounts after the canvas
+      await expect(page.getByText("lost its context")).toHaveCount(0);
+      await expect(page.locator("canvas")).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("game plays six rounds and restarts", async ({ page }) => {
+    await page.goto("game");
+    const answers = [
+      "st.form_submit_button",
+      "@st.cache_data",
+      "st.session_state",
+      "st.button",
+      "st.write_stream",
+      "@st.cache_resource",
+    ];
+    for (const [i, name] of answers.entries()) {
+      await page.getByRole("button", { name, exact: true }).click();
+      if (i < 5) await page.getByRole("button", { name: "Next question" }).click();
+    }
+    await expect(page.getByText("you scored 6 out of 6")).toBeVisible();
+    await page.getByRole("button", { name: "Play again" }).click();
+    await expect(page.getByText("Round 1 of 6")).toBeVisible();
+  });
+
   test("assessments load the quiz bank and score a perfect run", async ({ page }) => {
     await page.goto("assessments");
     await expect(page.getByRole("heading", { name: "Mastery tracker", exact: true })).toBeVisible({ timeout: 10_000 });

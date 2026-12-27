@@ -50,7 +50,7 @@ function Block({
 
 function Scene(): JSX.Element {
   return (
-    <Canvas camera={{ position: [4.2, 2.6, 5.2], fov: 45 }} dpr={[1, 1.75]}>
+    <>
       <ambientLight intensity={0.75} />
       <directionalLight position={[4, 6, 3]} intensity={1.15} />
       <Block position={[-1.8, 0.4, 0]} color="#2c6e8a" />
@@ -61,7 +61,7 @@ function Scene(): JSX.Element {
         <meshStandardMaterial color="#eaf3f8" roughness={0.9} />
       </mesh>
       <OrbitControls enablePan={false} maxPolarAngle={Math.PI / 1.8} autoRotate autoRotateSpeed={0.6} />
-    </Canvas>
+    </>
   );
 }
 
@@ -115,6 +115,8 @@ export default function Scene3D({ className }: { className?: string }): JSX.Elem
         }
       >
         <Canvas
+          camera={{ position: [4.2, 2.6, 5.2], fov: 45 }}
+          dpr={[1, 1.75]}
           onCreated={({ gl }) => {
             glRef.current = gl.getContext() as WebGLRenderingContext | null;
             const canvas = gl.domElement;
